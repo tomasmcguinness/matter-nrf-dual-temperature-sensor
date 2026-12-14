@@ -256,7 +256,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": "A"
+      "sch_revision": "B"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -671,7 +671,7 @@
         "uuid": "9240e15d-484a-49b3-8f80-37d1a010783e"
       }
     ],
-    "used_designators": "D1,#PWR1-2,#PWR4-5,#PWR7-9,#PWR11-24,#PWR107-110,#PWR112-113,#PWR115-118,Probe1-3,#FLG401,R1-7,R107-111,U2-3,C1-5,C102-105,SW2,Q1,Q101-102,BT1,BT101,JP1",
+    "used_designators": "#PWR1-2,#PWR4-5,#PWR7-9,#PWR11-24,#PWR107-110,#PWR112-113,#PWR115-118,D1,Probe1-3,#FLG401,R1-7,R107-111,U2-3,C1-5,C102-105,SW2,Q1,Q101-102,BT1,BT101,JP1",
     "variants": [
       {
         "name": "Battery"

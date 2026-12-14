@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "nRF54L15 Dual Temperature Sensor")
-		(date "2026-07-27")
-		(rev "A")
+		(date "2026-08-29")
+		(rev "B")
 	)
 	(lib_symbols
 		(symbol "Connector_Generic:Conn_01x02"
@@ -1893,7 +1893,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Jumper:SolderJumper_2_Open"
+		(symbol "Jumper:SolderJumper_2_Bridged"
 			(pin_numbers
 				(hide yes)
 			)
@@ -1916,7 +1916,7 @@
 					)
 				)
 			)
-			(property "Value" "SolderJumper_2_Open"
+			(property "Value" "SolderJumper_2_Bridged"
 				(at 0 -2.54 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1938,7 +1938,7 @@
 				)
 			)
 			(property "Datasheet" ""
-				(at 0 -7.62 0)
+				(at 0 -6.35 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -1948,7 +1948,7 @@
 					)
 				)
 			)
-			(property "Description" "Solder Jumper, 2-pole, open"
+			(property "Description" "Solder Jumper, 2-pole, closed/bridged"
 				(at 0 -5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1970,7 +1970,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "SolderJumper*Open*"
+			(property "ki_fp_filters" "SolderJumper*Bridged*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1981,7 +1981,18 @@
 					)
 				)
 			)
-			(symbol "SolderJumper_2_Open_0_1"
+			(symbol "SolderJumper_2_Bridged_0_1"
+				(rectangle
+					(start -0.508 0.508)
+					(end 0.508 -0.508)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
 				(polyline
 					(pts
 						(xy -0.254 1.016) (xy -0.254 -1.016)
@@ -2031,7 +2042,7 @@
 					)
 				)
 			)
-			(symbol "SolderJumper_2_Open_1_1"
+			(symbol "SolderJumper_2_Bridged_1_1"
 				(pin passive line
 					(at -5.08 0 0)
 					(length 3.81)
@@ -4709,6 +4720,17 @@
 				)
 			)
 		)
+		(property "Mouse_PN" "306-S2BPHSM4TBLFSN"
+			(at 46.99 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "413c8518-630d-4203-981a-4a38975a7749")
 		)
@@ -4869,6 +4891,17 @@
 				)
 			)
 		)
+		(property "Mouse_PN" "187-CL21B104KBCNNNC"
+			(at 54.61 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "37b7d042-3689-4bac-bbe8-8fb3b536c555")
 		)
@@ -4939,6 +4972,17 @@
 			)
 		)
 		(property "Description" "Push button switch, generic, two pins"
+			(at 240.03 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouse_PN" "640-SWT0110020010SSA"
 			(at 240.03 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -5220,6 +5264,17 @@
 				)
 			)
 		)
+		(property "Mouse_PN" "534-3034"
+			(at 31.75 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "0415d94e-34a4-4a4d-9094-54f10050d1f3")
 		)
@@ -5310,7 +5365,7 @@
 				)
 			)
 		)
-		(property "manf" "KYOCERA AVX"
+		(property "manf" "Samsung"
 			(at 135.89 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -5321,7 +5376,7 @@
 				)
 			)
 		)
-		(property "manf#" "04025C104KAT4A"
+		(property "manf#" "CL21A476MQYNNNE"
 			(at 135.89 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -5343,7 +5398,7 @@
 				)
 			)
 		)
-		(property "mouser#" "581-04025C104KAT4A"
+		(property "mouser#" "187-CL21A476MQYNNNE"
 			(at 135.89 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -5601,6 +5656,17 @@
 			)
 		)
 		(property "Sim.Pins" "1=K 2=A"
+			(at 63.5 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouse_PN" "859-LTST-C171KRKT"
 			(at 63.5 156.21 0)
 			(hide yes)
 			(show_name no)
@@ -5926,6 +5992,17 @@
 				)
 			)
 		)
+		(property "Mouse_PN" "603-RT0805BRD0710KL"
+			(at 68.58 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "79a69357-d031-45fd-bf48-a651d492bcb4")
 		)
@@ -6087,7 +6164,7 @@
 				)
 			)
 		)
-		(property "manf" "KYOCERA AVX"
+		(property "manf" "Samsung"
 			(at 52.07 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -6098,7 +6175,7 @@
 				)
 			)
 		)
-		(property "manf#" "04025C104KAT4A"
+		(property "manf#" "CL21A476MQYNNNE"
 			(at 52.07 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -6120,7 +6197,18 @@
 				)
 			)
 		)
-		(property "mouser#" "581-04025C104KAT4A"
+		(property "mouser#" "187-CL21A476MQYNNNE"
+			(at 52.07 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouse_PN" "187-CL21A476MQYNNNE"
 			(at 52.07 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -6609,7 +6697,7 @@
 				)
 			)
 		)
-		(property "manf" "KYOCERA AVX"
+		(property "manf" "Samsung"
 			(at 146.05 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -6620,7 +6708,7 @@
 				)
 			)
 		)
-		(property "manf#" "04025C104KAT4A"
+		(property "manf#" "CL21A476MQYNNNE"
 			(at 146.05 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -6642,9 +6730,30 @@
 				)
 			)
 		)
-		(property "mouser#" "581-04025C104KAT4A"
+		(property "mouser#" "187-CL21A476MQYNNNE"
 			(at 146.05 66.04 0)
 			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer_PN" ""
+			(at 146.05 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouser_PN" "581-04025C104KAT4A"
+			(at 146.05 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6890,6 +6999,17 @@
 				)
 			)
 		)
+		(property "Mouse_PN" "710-61300611121"
+			(at 242.57 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "4"
 			(uuid "94cd6e2c-d573-459d-902b-59c04e686310")
 		)
@@ -6974,6 +7094,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 54.61 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouse_PN" "187-CL21B104KBCNNNC"
 			(at 54.61 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -7302,6 +7433,17 @@
 				)
 			)
 		)
+		(property "Mouse_PN" "306-S2BPHSM4TBLFSN"
+			(at 46.99 26.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "3a4983fd-e37e-44a4-aa10-19aca4014454")
 		)
@@ -7460,6 +7602,17 @@
 				)
 			)
 		)
+		(property "Mouse_PN" "603-RC0805FR-07330RL"
+			(at 52.07 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "7f2e3a21-4459-43f9-b035-20d70e3c4cf7")
 		)
@@ -7476,7 +7629,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Jumper:SolderJumper_2_Open")
+		(lib_id "Jumper:SolderJumper_2_Bridged")
 		(at 71.12 101.6 0)
 		(unit 1)
 		(body_style 1)
@@ -7497,7 +7650,7 @@
 				)
 			)
 		)
-		(property "Value" "SolderJumper_2_Open"
+		(property "Value" "SolderJumper_2_Bridged"
 			(at 71.12 97.79 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7507,7 +7660,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"
+		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm"
 			(at 71.12 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -7519,7 +7672,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 71.12 109.22 0)
+			(at 71.12 107.95 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7529,9 +7682,30 @@
 				)
 			)
 		)
-		(property "Description" "Solder Jumper, 2-pole, open"
+		(property "Description" "Solder Jumper, 2-pole, closed/bridged"
 			(at 71.12 106.68 0)
 			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer_PN" ""
+			(at 71.12 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouse_PN" ""
+			(at 71.12 101.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7690,6 +7864,17 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 69.85 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouse_PN" "710-61300211821"
 			(at 69.85 119.38 0)
 			(hide yes)
 			(show_name no)
