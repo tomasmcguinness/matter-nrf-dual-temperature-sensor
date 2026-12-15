@@ -57,23 +57,28 @@ VTref, so the board must be powered.
 
 ### With a 10-pin (1.27 mm) to 20-pin (2.54 mm) ARM JTAG adapter
 
-Follow the standard ARM 20-pin JTAG/SWD pinout. Pin 1 is on the `VREF` side of the adapter (square
-pad or triangle). Odd pins share pin 1's row.
+These adapters print the JTAG signal names next to the pins. Wire by those labels:
+
+| Adapter label | SWD signal | PCB header |
+|---|---|---|
+| `VREF` | VTref | `VDD` |
+| `TMS` | SWDIO | `IO` |
+| `TCK` | SWCLK | `CLK` |
+| `RESET` | nRESET | `RST` |
+| `GND` | Ground | `GND` |
+
+Leave every other pin unconnected, including `TDO` (SWO, only used for tracing). On some probes,
+pins 2 and 19 can carry 5 V.
+
+If your adapter has no labels, use the standard ARM 20-pin JTAG/SWD pinout. Pin 1 is `VREF`
+(square pad or triangle), and the odd pins share its row:
 
 ```
  1  3  5  7  9  11 13 15 17 19
  2  4  6  8  10 12 14 16 18 20
 ```
 
-| 20-pin adapter | Signal | PCB header |
-|---|---|---|
-| 1 | VTref | `VDD` |
-| 7 | TMS / SWDIO | `IO` |
-| 9 | TCK / SWCLK | `CLK` |
-| 15 | nRESET | `RST` |
-| 4 (any even pin from 4 to 20) | GND | `GND` |
-
-Leave every other pin unconnected. On some probes, pins 2 and 19 can carry 5 V.
+`VREF` is pin 1, `TMS` pin 7, `TCK` pin 9 and `RESET` pin 15. Every even pin from 4 to 20 is `GND`.
 
 ### With a 10-pin (1.27 mm) cable directly
 
@@ -121,15 +126,18 @@ west flash
 If `west flash` reports that no target was found, check in this order:
 
 1. The board is powered: battery in `Batt1`, or a supply on `5V`.
-2. VTref is wired to `VDD`.
+2. VTref is wired to `VDD`. Check what the probe actually sees: run `JLinkExe`, then `st`. The
+   `VTref` it reports must match the voltage measured between `GND` and `VDD` on the board. If it
+   does not, the DK is not sensing the board and is still talking to its own on-board chip. Do not
+   run `--recover` until it matches, or you will erase the DK's chip instead. Note that
+   `JLinkExe` may update the DK's debugger firmware the first time it connects.
 3. The cable is the right way round at the DK and at the adapter: pin 1 is the red stripe.
 4. The cable is plugged into DEBUG OUT, not DEBUG IN/TRACE.
 
 ## Notes
 
-- The schematic labels `U3` as a 1.8 V MCP1700, but the BOM lists an MCP1700T-2202E (2.2 V).
-  Measure `VDD` with the battery fitted to find out which one your board carries. The wiring is
-  the same either way.
+- The schematic labels `U3` as a 1.8 V MCP1700, but the BOM lists an MCP1700T-2202E (2.2 V). On
+  an assembled board, `VDD` measured 2.2 V with the battery fitted, which matches the BOM.
 - Some boards carry an ME54BS03, the variant with a U.FL antenna connector. You can flash it
   without an antenna, but Thread needs one to work properly.
 - With the LDO in the supply path, the SAADC's internal VDD input reads the regulated rail, not
