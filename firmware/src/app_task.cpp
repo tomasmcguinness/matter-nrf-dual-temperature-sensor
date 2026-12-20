@@ -131,7 +131,12 @@ constexpr EndpointId kProbe1EndpointId = 1;
 constexpr EndpointId kProbe2EndpointId = 2;
 constexpr EndpointId kDualTemperatureEndpointId = 3;
 
+// The Identify cluster is code-driven: it only exists on an endpoint that has an Identify object.
+// The data model declares it on the root node and on both Temperature Sensor endpoints, where it
+// is mandatory. All three blink the same indicator LED.
 Identify sIdentify = {kLightEndpointId, AppTask::IdentifyStartHandler, AppTask::IdentifyStopHandler, Clusters::Identify::IdentifyTypeEnum::kVisibleIndicator};
+Identify sIdentifyProbe1 = {kProbe1EndpointId, AppTask::IdentifyStartHandler, AppTask::IdentifyStopHandler, Clusters::Identify::IdentifyTypeEnum::kVisibleIndicator};
+Identify sIdentifyProbe2 = {kProbe2EndpointId, AppTask::IdentifyStartHandler, AppTask::IdentifyStopHandler, Clusters::Identify::IdentifyTypeEnum::kVisibleIndicator};
 
 /// @brief This function is called when an identify start command is received. It will rapidly blink the indicator LED.
 /// @param
