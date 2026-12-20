@@ -124,6 +124,57 @@
 	ranges = <0x0 0x20000000  0x40000>;
 };
 
+/* Partition Manager is deprecated (NCS v3.4+); the flash layout below replaces
+ * the former pm_static_nrf54l15dk_nrf54l15_cpuapp_minewsemi.yml byte-for-byte,
+ * folding the old mcuboot_pad/mcuboot_secondary_pad sizes into slot0/slot1 as
+ * the pm_to_dts.py conversion script does, and adding factory_data_partition,
+ * which Matter's sysbuild step now requires directly from devicetree.
+ *
+ * boot_partition    0x000000 - 0x00D000 (52K)
+ * slot0_partition   0x00D000 - 0x0E5000 (864K, primary/compressed-capable)
+ * slot1_partition   0x0E5000 - 0x172000 (564K, compressed secondary)
+ * factory_data_partition 0x172000 - 0x173000 (4K)
+ * storage_partition 0x173000 - 0x17D000 (40K)
+ */
+&cpuapp_rram {
+	partitions {
+		/delete-node/ partition@0;
+		/delete-node/ partition@10000;
+		/delete-node/ partition@c2000;
+		/delete-node/ partition@174000;
+
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x0 DT_SIZE_K(52)>;
+		};
+
+		slot0_partition: partition@d000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0xd000 DT_SIZE_K(864)>;
+		};
+
+		slot1_partition: partition@e5000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0xe5000 DT_SIZE_K(564)>;
+		};
+
+		factory_data_partition: partition@172000 {
+			compatible = "zephyr,mapped-partition";
+			label = "factory-data";
+			reg = <0x172000 DT_SIZE_K(4)>;
+		};
+
+		storage_partition: partition@173000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x173000 DT_SIZE_K(40)>;
+		};
+	};
+};
+
 /* Disable unused communication peripherals */
 &i2c20 {
 	status = "disabled";
