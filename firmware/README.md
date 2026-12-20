@@ -122,6 +122,9 @@ this checkout, so they assume the NCS workspace sits at `~/ncs/v3.3.0`.
 
 ## Flashing
 
+For wiring the custom PCB to a Nordic DK used as a probe, building with sysbuild and the full flashing procedure, see
+[FLASHING.md](FLASHING.md).
+
 To flash the firmware, run the following command
 
 ```
