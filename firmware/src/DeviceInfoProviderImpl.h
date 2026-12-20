@@ -37,21 +37,6 @@ public:
     static DeviceInfoProviderImpl & GetDefaultInstance();
 
 protected:
-    class FixedLabelIteratorImpl : public FixedLabelIterator
-    {
-    public:
-        FixedLabelIteratorImpl(EndpointId endpoint);
-        size_t Count() override;
-        bool Next(FixedLabelType & output) override;
-        void Release() override { chip::Platform::Delete(this); }
-
-    private:
-        EndpointId mEndpoint = 0;
-        size_t mIndex        = 0;
-        char mFixedLabelNameBuf[kMaxLabelNameLength + 1];
-        char mFixedLabelValueBuf[kMaxLabelValueLength + 1];
-    };
-
     class UserLabelIteratorImpl : public UserLabelIterator
     {
     public:

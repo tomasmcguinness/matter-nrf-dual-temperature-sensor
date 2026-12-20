@@ -31,7 +31,7 @@ void MatterGeneralDiagnosticsPluginServerInitCallback();
 void MatterAdministratorCommissioningPluginServerInitCallback();
 void MatterOperationalCredentialsPluginServerInitCallback();
 void MatterGroupKeyManagementPluginServerInitCallback();
-void MatterFixedLabelPluginServerInitCallback();
+void MatterUserLabelPluginServerInitCallback();
 void MatterIcdManagementPluginServerInitCallback();
 void MatterTemperatureMeasurementPluginServerInitCallback();
 
@@ -48,6 +48,6 @@ void MatterTemperatureMeasurementPluginServerInitCallback();
   MatterAdministratorCommissioningPluginServerInitCallback();                  \
   MatterOperationalCredentialsPluginServerInitCallback();                      \
   MatterGroupKeyManagementPluginServerInitCallback();                          \
-  MatterFixedLabelPluginServerInitCallback();                                  \
+  MatterUserLabelPluginServerInitCallback();                                   \
   MatterIcdManagementPluginServerInitCallback();                               \
   MatterTemperatureMeasurementPluginServerInitCallback();

@@ -34,6 +34,7 @@
 #include <app/icd/server/ICDConfigurationData.h>
 #include <app/icd/server/ICDStateObserver.h>
 #include <app/server/Server.h>
+#include <app/util/attribute-storage.h>
 #endif
 
 #include <zephyr/drivers/hwinfo.h>
@@ -138,6 +139,17 @@ Identify sIdentify = {kLightEndpointId, AppTask::IdentifyStartHandler, AppTask::
 Identify sIdentifyProbe1 = {kProbe1EndpointId, AppTask::IdentifyStartHandler, AppTask::IdentifyStopHandler, Clusters::Identify::IdentifyTypeEnum::kVisibleIndicator};
 Identify sIdentifyProbe2 = {kProbe2EndpointId, AppTask::IdentifyStartHandler, AppTask::IdentifyStopHandler, Clusters::Identify::IdentifyTypeEnum::kVisibleIndicator};
 
+// Descriptor TagList: tells controllers apart the two Temperature Sensor endpoints, which share a
+// device type. Common Number namespace (0x07), tags One (0x01) and Two (0x02), labelled "Flow" (probe 1) and "Return" (probe 2).
+// The arrays must outlive the endpoints, hence static storage.
+constexpr uint8_t kNamespaceCommonNumber = 0x07;
+constexpr uint8_t kTagNumberOne = 0x01;
+constexpr uint8_t kTagNumberTwo = 0x02;
+const Clusters::Descriptor::Structs::SemanticTagStruct::Type sProbe1TagList[] = {
+	{.namespaceID = kNamespaceCommonNumber, .tag = kTagNumberOne, .label = MakeOptional(DataModel::MakeNullable("Flow"_span))}};
+const Clusters::Descriptor::Structs::SemanticTagStruct::Type sProbe2TagList[] = {
+	{.namespaceID = kNamespaceCommonNumber, .tag = kTagNumberTwo, .label = MakeOptional(DataModel::MakeNullable("Return"_span))}};
+
 // MinMeasuredValue/MaxMeasuredValue default to 0 in the ZAP config, which claims a 0.00-0.00 degC
 // range and breaks the spec's Min < Max constraint. The probes' rated range is not known here, so
 // report null ("unknown") instead.
@@ -151,6 +163,8 @@ CHIP_ERROR SetProbeMeasuredRange(EndpointId endpoint)
 
 CHIP_ERROR ConfigureProbeEndpoints()
 {
+	ReturnErrorOnFailure(SetTagList(kProbe1EndpointId, Span<const Clusters::Descriptor::Structs::SemanticTagStruct::Type>(sProbe1TagList)));
+	ReturnErrorOnFailure(SetTagList(kProbe2EndpointId, Span<const Clusters::Descriptor::Structs::SemanticTagStruct::Type>(sProbe2TagList)));
 	ReturnErrorOnFailure(SetProbeMeasuredRange(kProbe1EndpointId));
 	return SetProbeMeasuredRange(kProbe2EndpointId);
 }

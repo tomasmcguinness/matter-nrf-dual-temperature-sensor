@@ -1745,9 +1745,8 @@ cluster GroupKeyManagement = 63 {
   fabric command access(invoke: administer) KeySetReadAllIndices(): KeySetReadAllIndicesResponse = 4;
 }
 
-/** The Fixed Label Cluster provides a feature for the device to tag an endpoint with zero or more read only
-labels. */
-cluster FixedLabel = 64 {
+/** The User Label Cluster provides a feature to tag an endpoint with zero or more labels. */
+cluster UserLabel = 65 {
   revision 1; // NOTE: Default/not specifically set
 
   shared struct LabelStruct {
@@ -1755,7 +1754,7 @@ cluster FixedLabel = 64 {
     char_string<16> value = 1;
   }
 
-  readonly attribute LabelStruct labelList[] = 0;
+  attribute access(write: manage) LabelStruct labelList[] = 0;
   readonly attribute command_id generatedCommandList[] = 65528;
   readonly attribute command_id acceptedCommandList[] = 65529;
   readonly attribute attrib_id attributeList[] = 65531;
@@ -2154,6 +2153,7 @@ endpoint 1 {
     callback attribute serverList;
     callback attribute clientList;
     callback attribute partsList;
+    callback attribute tagList;
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;
     callback attribute attributeList;
@@ -2161,7 +2161,7 @@ endpoint 1 {
     callback attribute clusterRevision;
   }
 
-  server cluster FixedLabel {
+  server cluster UserLabel {
     callback attribute labelList;
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;
@@ -2203,6 +2203,7 @@ endpoint 2 {
     callback attribute serverList;
     callback attribute clientList;
     callback attribute partsList;
+    callback attribute tagList;
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;
     callback attribute attributeList;
@@ -2210,7 +2211,7 @@ endpoint 2 {
     callback attribute clusterRevision;
   }
 
-  server cluster FixedLabel {
+  server cluster UserLabel {
     callback attribute labelList;
     callback attribute generatedCommandList;
     callback attribute acceptedCommandList;

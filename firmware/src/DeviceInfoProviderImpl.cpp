@@ -47,72 +47,8 @@ namespace chip
 
         DeviceInfoProvider::FixedLabelIterator *DeviceInfoProviderImpl::IterateFixedLabel(EndpointId endpoint)
         {
-            return chip::Platform::New<FixedLabelIteratorImpl>(endpoint);
-        }
-
-        DeviceInfoProviderImpl::FixedLabelIteratorImpl::FixedLabelIteratorImpl(EndpointId endpoint) : mEndpoint(endpoint)
-        {
-            mIndex = 0;
-        }
-
-        size_t DeviceInfoProviderImpl::FixedLabelIteratorImpl::Count()
-        {
-            return 1;
-        }
-
-        bool DeviceInfoProviderImpl::FixedLabelIteratorImpl::Next(FixedLabelType &output)
-        {
-            bool retval = true;
-
-            // A hardcoded list for testing only
-            CHIP_ERROR err = CHIP_NO_ERROR;
-
-            const char *labelPtr = nullptr;
-            const char *valuePtr = nullptr;
-
-            VerifyOrReturnError(mIndex < 1, false);
-
-            ChipLogProgress(DeviceLayer, "Get the fixed label with index:%u at endpoint:%d", static_cast<unsigned>(mIndex), mEndpoint);
-
-            if (mIndex == 0)
-            {
-                labelPtr = "name";
-
-                if (mEndpoint == 1)
-                {
-                    valuePtr = "Probe 1";
-                }
-                else
-                {
-                    valuePtr = "Probe 2";
-                }
-            }
-            else
-            {
-                err = CHIP_ERROR_PERSISTED_STORAGE_VALUE_NOT_FOUND;
-            }
-
-            if (err == CHIP_NO_ERROR)
-            {
-                VerifyOrReturnError(std::strlen(labelPtr) <= kMaxLabelNameLength, false);
-                VerifyOrReturnError(std::strlen(valuePtr) <= kMaxLabelValueLength, false);
-
-                Platform::CopyString(mFixedLabelNameBuf, kMaxLabelNameLength + 1, labelPtr);
-                Platform::CopyString(mFixedLabelValueBuf, kMaxLabelValueLength + 1, valuePtr);
-
-                output.label = CharSpan::fromCharString(mFixedLabelNameBuf);
-                output.value = CharSpan::fromCharString(mFixedLabelValueBuf);
-
-                mIndex++;
-
-                retval = true;
-            }
-            else
-            {
-                retval = false;
-            }
-
-            return retval;
+            // No Fixed Label cluster: the probe endpoints are identified by the Descriptor TagList.
+            return nullptr;
         }
 
         CHIP_ERROR DeviceInfoProviderImpl::SetUserLabelLength(EndpointId endpoint, size_t val)
