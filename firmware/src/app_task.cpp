@@ -138,6 +138,23 @@ Identify sIdentify = {kLightEndpointId, AppTask::IdentifyStartHandler, AppTask::
 Identify sIdentifyProbe1 = {kProbe1EndpointId, AppTask::IdentifyStartHandler, AppTask::IdentifyStopHandler, Clusters::Identify::IdentifyTypeEnum::kVisibleIndicator};
 Identify sIdentifyProbe2 = {kProbe2EndpointId, AppTask::IdentifyStartHandler, AppTask::IdentifyStopHandler, Clusters::Identify::IdentifyTypeEnum::kVisibleIndicator};
 
+// MinMeasuredValue/MaxMeasuredValue default to 0 in the ZAP config, which claims a 0.00-0.00 degC
+// range and breaks the spec's Min < Max constraint. The probes' rated range is not known here, so
+// report null ("unknown") instead.
+CHIP_ERROR SetProbeMeasuredRange(EndpointId endpoint)
+{
+	namespace TM = Clusters::TemperatureMeasurement::Attributes;
+	VerifyOrReturnError(TM::MinMeasuredValue::SetNull(endpoint) == Protocols::InteractionModel::Status::Success, CHIP_ERROR_INTERNAL);
+	VerifyOrReturnError(TM::MaxMeasuredValue::SetNull(endpoint) == Protocols::InteractionModel::Status::Success, CHIP_ERROR_INTERNAL);
+	return CHIP_NO_ERROR;
+}
+
+CHIP_ERROR ConfigureProbeEndpoints()
+{
+	ReturnErrorOnFailure(SetProbeMeasuredRange(kProbe1EndpointId));
+	return SetProbeMeasuredRange(kProbe2EndpointId);
+}
+
 /// @brief This function is called when an identify start command is received. It will rapidly blink the indicator LED.
 /// @param
 void AppTask::IdentifyStartHandler(Identify *)
@@ -316,7 +333,8 @@ CHIP_ERROR AppTask::Init()
 {
 	LOG_INF("Init()");
 
-	ReturnErrorOnFailure(Nrf::Matter::PrepareServer(Nrf::Matter::InitData{.mDeviceInfoProvider = &DeviceInfoProviderImpl::GetDefaultInstance()}));
+	ReturnErrorOnFailure(Nrf::Matter::PrepareServer(Nrf::Matter::InitData{.mDeviceInfoProvider = &DeviceInfoProviderImpl::GetDefaultInstance(),
+															.mPostServerInitClbk = ConfigureProbeEndpoints}));
 
 #ifdef CONFIG_CHIP_ENABLE_ICD_SUPPORT
 	// Registered here rather than after StartServer(), because ICDManager::Init()
