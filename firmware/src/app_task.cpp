@@ -92,17 +92,12 @@ int32_t measure_battery_voltage();
 #define BCOEFFICIENT 3977
 #define SERIESRESISTOR 10000
 
-// CR2032 operating window. The nRF54L15 itself runs well below 2.0V, but a coin
-// cell's usable capacity is gone by then, so that is where 0% sits.
+// The ADC measures the LDO output, not the cell itself, so it can't give a
+// meaningful remaining percentage. It only drops once the cell falls below the
+// LDO's dropout, which is what the charge level thresholds catch.
 //
-constexpr uint16_t kMinOperatingVoltageMv = 2000;
-constexpr uint16_t kMaxOperatingVoltageMv = 3000;
 constexpr uint16_t kWarningVoltageMv = 2400;
 constexpr uint16_t kCriticalVoltageMv = 2200;
-
-// Matter reports BatPercentRemaining in half percent units, so 200 == 100%.
-//
-constexpr uint8_t kMaxBatteryPercentage = 200;
 
 // The battery channel is deliberately left out of this array. It is owned by
 // battery.cpp, which picks it out of zephyr,user by name.
@@ -823,21 +818,6 @@ void AppTask::BatteryMeasureHandler()
 {
 	int32_t voltageMv = measure_battery_voltage();
 
-	uint8_t percentage;
-
-	if (voltageMv <= kMinOperatingVoltageMv)
-	{
-		percentage = 0;
-	}
-	else if (voltageMv >= kMaxOperatingVoltageMv)
-	{
-		percentage = kMaxBatteryPercentage;
-	}
-	else
-	{
-		percentage = static_cast<uint8_t>(kMaxBatteryPercentage * (voltageMv - kMinOperatingVoltageMv) / (kMaxOperatingVoltageMv - kMinOperatingVoltageMv));
-	}
-
 	Clusters::PowerSource::BatChargeLevelEnum chargeLevel;
 
 	if (voltageMv < kCriticalVoltageMv)
@@ -853,12 +833,11 @@ void AppTask::BatteryMeasureHandler()
 		chargeLevel = Clusters::PowerSource::BatChargeLevelEnum::kOk;
 	}
 
-	LOG_INF("Battery: %" PRId32 " mV, %u%% (level %u)", voltageMv, percentage / 2, static_cast<uint8_t>(chargeLevel));
+	LOG_INF("Battery: %" PRId32 " mV (level %u)", voltageMv, static_cast<uint8_t>(chargeLevel));
 
 	PlatformMgr().LockChipStack();
 
 	Clusters::PowerSource::Attributes::BatVoltage::Set(kPowerSourceEndpointId, static_cast<uint32_t>(voltageMv));
-	Clusters::PowerSource::Attributes::BatPercentRemaining::Set(kPowerSourceEndpointId, percentage);
 	Clusters::PowerSource::Attributes::BatChargeLevel::Set(kPowerSourceEndpointId, chargeLevel);
 
 	//TODO Implement 
