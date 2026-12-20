@@ -58,15 +58,24 @@
           "label": "MA-rootdevice",
           "name": "MA-rootdevice",
           "deviceTypeOrder": 1
+        },
+        {
+          "code": 17,
+          "profileId": 259,
+          "label": "MA-powersource",
+          "name": "MA-powersource",
+          "deviceTypeOrder": 2
         }
       ],
       "deviceVersions": [
         1,
-        3
+        3,
+        1
       ],
       "deviceIdentifiers": [
         18,
-        22
+        22,
+        17
       ],
       "deviceTypeName": "MA-otarequestor",
       "deviceTypeCode": 18,

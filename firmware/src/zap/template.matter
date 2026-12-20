@@ -1877,6 +1877,7 @@ cluster TemperatureMeasurement = 1026 {
 
 endpoint 0 {
   device type ma_rootdevice = 22, version 3;
+  device type ma_powersource = 17, version 1;
   device type ma_otarequestor = 18, version 1;
 
   binding cluster OtaSoftwareUpdateProvider;
@@ -2225,5 +2226,3 @@ endpoint 2 {
     ram      attribute clusterRevision default = 4;
   }
 }
-
-
