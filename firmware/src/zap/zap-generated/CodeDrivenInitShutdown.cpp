@@ -52,8 +52,8 @@ void MatterClusterServerInitCallback(EndpointId endpoint, ClusterId clusterId) {
   case app::Clusters::GroupKeyManagement::Id:
     MatterGroupKeyManagementClusterInitCallback(endpoint);
     break;
-  case app::Clusters::FixedLabel::Id:
-    MatterFixedLabelClusterInitCallback(endpoint);
+  case app::Clusters::UserLabel::Id:
+    MatterUserLabelClusterInitCallback(endpoint);
     break;
   }
 }
@@ -88,8 +88,8 @@ void MatterClusterServerShutdownCallback(EndpointId endpoint,
   case app::Clusters::GroupKeyManagement::Id:
     MatterGroupKeyManagementClusterShutdownCallback(endpoint);
     break;
-  case app::Clusters::FixedLabel::Id:
-    MatterFixedLabelClusterShutdownCallback(endpoint);
+  case app::Clusters::UserLabel::Id:
+    MatterUserLabelClusterShutdownCallback(endpoint);
     break;
   }
 }

@@ -23,6 +23,7 @@
 #include <math.h>
 
 #include "DeviceInfoProviderImpl.h"
+#include "SerialNumberFactoryDataProvider.h"
 
 #include <app-common/zap-generated/callback.h>
 #include <app-common/zap-generated/attributes/Accessors.h>
@@ -33,6 +34,7 @@
 #include <app/icd/server/ICDConfigurationData.h>
 #include <app/icd/server/ICDStateObserver.h>
 #include <app/server/Server.h>
+#include <app/util/attribute-storage.h>
 #endif
 
 #include <zephyr/drivers/hwinfo.h>
@@ -92,17 +94,13 @@ int32_t measure_battery_voltage();
 #define BCOEFFICIENT 3977
 #define SERIESRESISTOR 10000
 
-// CR2032 operating window. The nRF54L15 itself runs well below 2.0V, but a coin
-// cell's usable capacity is gone by then, so that is where 0% sits.
+// The ADC measures the 2.2V LDO output, not the cell itself, so it can't give a
+// meaningful remaining percentage. VDD only falls below 2.2V once the cell drops
+// under the LDO's dropout, which is what the charge level thresholds catch. They
+// sit 100mV apart and 100mV below nominal, well clear of the SAADC's ~2% error.
 //
-constexpr uint16_t kMinOperatingVoltageMv = 2000;
-constexpr uint16_t kMaxOperatingVoltageMv = 3000;
-constexpr uint16_t kWarningVoltageMv = 2400;
-constexpr uint16_t kCriticalVoltageMv = 2200;
-
-// Matter reports BatPercentRemaining in half percent units, so 200 == 100%.
-//
-constexpr uint8_t kMaxBatteryPercentage = 200;
+constexpr uint16_t kWarningVoltageMv = 2100;
+constexpr uint16_t kCriticalVoltageMv = 2000;
 
 // The battery channel is deliberately left out of this array. It is owned by
 // battery.cpp, which picks it out of zephyr,user by name.
@@ -125,13 +123,51 @@ static const struct gpio_dt_spec probe_2_divider_power = GPIO_DT_SPEC_GET(PROBE_
 static const struct gpio_dt_spec indicator_led = GPIO_DT_SPEC_GET(INDICATOR_LED_NODE, gpios);
 static const struct gpio_dt_spec reset_button = GPIO_DT_SPEC_GET(RESET_BUTTON_NODE, gpios);
 
+// Reports the chip's unique hardware ID as the Basic Information SerialNumber.
+static SerialNumberFactoryDataProvider sFactoryDataProvider;
+
 constexpr EndpointId kLightEndpointId = 0;
 constexpr EndpointId kPowerSourceEndpointId = 0;
 constexpr EndpointId kProbe1EndpointId = 1;
 constexpr EndpointId kProbe2EndpointId = 2;
 constexpr EndpointId kDualTemperatureEndpointId = 3;
 
+// The Identify cluster is code-driven: it only exists on an endpoint that has an Identify object.
+// The data model declares it on the root node and on both Temperature Sensor endpoints, where it
+// is mandatory. All three blink the same indicator LED.
 Identify sIdentify = {kLightEndpointId, AppTask::IdentifyStartHandler, AppTask::IdentifyStopHandler, Clusters::Identify::IdentifyTypeEnum::kVisibleIndicator};
+Identify sIdentifyProbe1 = {kProbe1EndpointId, AppTask::IdentifyStartHandler, AppTask::IdentifyStopHandler, Clusters::Identify::IdentifyTypeEnum::kVisibleIndicator};
+Identify sIdentifyProbe2 = {kProbe2EndpointId, AppTask::IdentifyStartHandler, AppTask::IdentifyStopHandler, Clusters::Identify::IdentifyTypeEnum::kVisibleIndicator};
+
+// Descriptor TagList: tells controllers apart the two Temperature Sensor endpoints, which share a
+// device type. Common Number namespace (0x07), tags One (0x01) and Two (0x02), labelled "Flow" (probe 1) and "Return" (probe 2).
+// The arrays must outlive the endpoints, hence static storage.
+constexpr uint8_t kNamespaceCommonNumber = 0x07;
+constexpr uint8_t kTagNumberOne = 0x01;
+constexpr uint8_t kTagNumberTwo = 0x02;
+const Clusters::Descriptor::Structs::SemanticTagStruct::Type sProbe1TagList[] = {
+	{.namespaceID = kNamespaceCommonNumber, .tag = kTagNumberOne, .label = MakeOptional(DataModel::MakeNullable("Flow"_span))}};
+const Clusters::Descriptor::Structs::SemanticTagStruct::Type sProbe2TagList[] = {
+	{.namespaceID = kNamespaceCommonNumber, .tag = kTagNumberTwo, .label = MakeOptional(DataModel::MakeNullable("Return"_span))}};
+
+// MinMeasuredValue/MaxMeasuredValue default to 0 in the ZAP config, which claims a 0.00-0.00 degC
+// range and breaks the spec's Min < Max constraint. The probes' rated range is not known here, so
+// report null ("unknown") instead.
+CHIP_ERROR SetProbeMeasuredRange(EndpointId endpoint)
+{
+	namespace TM = Clusters::TemperatureMeasurement::Attributes;
+	VerifyOrReturnError(TM::MinMeasuredValue::SetNull(endpoint) == Protocols::InteractionModel::Status::Success, CHIP_ERROR_INTERNAL);
+	VerifyOrReturnError(TM::MaxMeasuredValue::SetNull(endpoint) == Protocols::InteractionModel::Status::Success, CHIP_ERROR_INTERNAL);
+	return CHIP_NO_ERROR;
+}
+
+CHIP_ERROR ConfigureProbeEndpoints()
+{
+	ReturnErrorOnFailure(SetTagList(kProbe1EndpointId, Span<const Clusters::Descriptor::Structs::SemanticTagStruct::Type>(sProbe1TagList)));
+	ReturnErrorOnFailure(SetTagList(kProbe2EndpointId, Span<const Clusters::Descriptor::Structs::SemanticTagStruct::Type>(sProbe2TagList)));
+	ReturnErrorOnFailure(SetProbeMeasuredRange(kProbe1EndpointId));
+	return SetProbeMeasuredRange(kProbe2EndpointId);
+}
 
 /// @brief This function is called when an identify start command is received. It will rapidly blink the indicator LED.
 /// @param
@@ -311,7 +347,9 @@ CHIP_ERROR AppTask::Init()
 {
 	LOG_INF("Init()");
 
-	ReturnErrorOnFailure(Nrf::Matter::PrepareServer(Nrf::Matter::InitData{.mDeviceInfoProvider = &DeviceInfoProviderImpl::GetDefaultInstance()}));
+	ReturnErrorOnFailure(Nrf::Matter::PrepareServer(Nrf::Matter::InitData{.mDeviceInfoProvider = &DeviceInfoProviderImpl::GetDefaultInstance(),
+															.mFactoryDataProvider = &sFactoryDataProvider,
+															.mPostServerInitClbk = ConfigureProbeEndpoints}));
 
 #ifdef CONFIG_CHIP_ENABLE_ICD_SUPPORT
 	// Registered here rather than after StartServer(), because ICDManager::Init()
@@ -800,21 +838,6 @@ void AppTask::BatteryMeasureHandler()
 {
 	int32_t voltageMv = measure_battery_voltage();
 
-	uint8_t percentage;
-
-	if (voltageMv <= kMinOperatingVoltageMv)
-	{
-		percentage = 0;
-	}
-	else if (voltageMv >= kMaxOperatingVoltageMv)
-	{
-		percentage = kMaxBatteryPercentage;
-	}
-	else
-	{
-		percentage = static_cast<uint8_t>(kMaxBatteryPercentage * (voltageMv - kMinOperatingVoltageMv) / (kMaxOperatingVoltageMv - kMinOperatingVoltageMv));
-	}
-
 	Clusters::PowerSource::BatChargeLevelEnum chargeLevel;
 
 	if (voltageMv < kCriticalVoltageMv)
@@ -830,12 +853,11 @@ void AppTask::BatteryMeasureHandler()
 		chargeLevel = Clusters::PowerSource::BatChargeLevelEnum::kOk;
 	}
 
-	LOG_INF("Battery: %" PRId32 " mV, %u%% (level %u)", voltageMv, percentage / 2, static_cast<uint8_t>(chargeLevel));
+	LOG_INF("Battery: %" PRId32 " mV (level %u)", voltageMv, static_cast<uint8_t>(chargeLevel));
 
 	PlatformMgr().LockChipStack();
 
 	Clusters::PowerSource::Attributes::BatVoltage::Set(kPowerSourceEndpointId, static_cast<uint32_t>(voltageMv));
-	Clusters::PowerSource::Attributes::BatPercentRemaining::Set(kPowerSourceEndpointId, percentage);
 	Clusters::PowerSource::Attributes::BatChargeLevel::Set(kPowerSourceEndpointId, chargeLevel);
 
 	//TODO Implement 

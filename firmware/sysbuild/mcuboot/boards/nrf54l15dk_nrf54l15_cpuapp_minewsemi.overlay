@@ -14,6 +14,61 @@
 	ranges = <0x0 0x20000000  0x40000>;
 };
 
+/* MCUboot must see the exact same partition table as the app it boots -
+ * otherwise it looks for the primary/secondary slots at the wrong flash
+ * offsets. Mirrors boards/nrf54l15dk_nrf54l15_cpuapp_minewsemi.overlay.
+ *
+ * MCUboot's own bootloader/mcuboot/boot/zephyr/app.overlay (which normally
+ * points zephyr,code-partition at boot_partition instead of the board
+ * default of slot0_partition) is not picked up by sysbuild's external
+ * MCUboot image build, so it has to be repeated here - otherwise MCUboot
+ * links against the 864K slot0 region instead of its real 52K partition.
+ */
+/ {
+	chosen {
+		zephyr,code-partition = &boot_partition;
+	};
+};
+
+&cpuapp_rram {
+	partitions {
+		/delete-node/ partition@0;
+		/delete-node/ partition@10000;
+		/delete-node/ partition@c2000;
+		/delete-node/ partition@174000;
+
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x0 DT_SIZE_K(52)>;
+		};
+
+		slot0_partition: partition@d000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0xd000 DT_SIZE_K(864)>;
+		};
+
+		slot1_partition: partition@e5000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0xe5000 DT_SIZE_K(564)>;
+		};
+
+		factory_data_partition: partition@172000 {
+			compatible = "zephyr,mapped-partition";
+			label = "factory-data";
+			reg = <0x172000 DT_SIZE_K(4)>;
+		};
+
+		storage_partition: partition@173000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x173000 DT_SIZE_K(40)>;
+		};
+	};
+};
+
  /* Disable the external flash, as it's not needed
   * for the configuration with secondary slot residing
   * in the internal RRAM.

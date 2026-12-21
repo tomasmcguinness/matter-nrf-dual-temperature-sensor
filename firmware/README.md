@@ -29,15 +29,15 @@ west build -p -b nrf54l15dk/nrf54l15/cpuapp
 
 ## Battery measurement
 
-The coin cell drives VDD directly - there is no LDO and no divider - so the battery voltage is
-read from the SAADC's internal VDD input. This costs no extra hardware and draws no quiescent
-current. See `boards/nrf54l15dk_nrf54l15_cpuapp*.overlay` for the channel definition and
-`src/battery.cpp` for the reader.
+On the Li-ion board VDD comes from a 2.2V LDO, and the battery voltage is read from the SAADC's
+internal VDD input. That is the LDO output, not the cell: it stays at 2.2V until the cell falls
+below the LDO's dropout. See `boards/nrf54l15dk_nrf54l15_cpuapp*.overlay` for the channel
+definition and `measure_battery_voltage()` in `src/app_task.cpp` for the reader.
 
 The voltage is sampled once shortly after start up and then once a day, and is reported through
-the Matter PowerSource cluster on endpoint 0 as `BatVoltage`, `BatPercentRemaining` and
-`BatChargeLevel`. The percentage is a linear mapping of the 2000mV - 3000mV CR2032 operating
-window.
+the Matter PowerSource cluster on endpoint 0 as `BatVoltage` and `BatChargeLevel`. There is no
+`BatPercentRemaining`, since a regulated rail says nothing about the charge left. `BatChargeLevel`
+is Warning below 2100mV and Critical below 2000mV.
 
 On the nRF54L15-DK this reads the board's VDD selector rather than a cell, which makes it
 convenient for sweeping the thresholds on the bench.
