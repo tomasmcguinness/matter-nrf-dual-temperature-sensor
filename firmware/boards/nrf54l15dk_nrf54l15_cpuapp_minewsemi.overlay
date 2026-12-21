@@ -95,9 +95,10 @@
 		zephyr,oversampling = <8>;
 	};
 
-	/* Battery voltage. The coin cell drives VDD directly - there is no LDO and
-	 * no divider on this board - so the SAADC internal VDD input gives the cell
-	 * voltage with no extra hardware and no quiescent draw.
+	/* Battery voltage. On the Li-ion board VDD comes from a 2.2V LDO, so the
+	 * SAADC internal VDD input reads the LDO output, not the cell. It stays at
+	 * 2.2V until the cell falls below the LDO's dropout, which is enough for
+	 * BatChargeLevel but not for a remaining percentage.
 	 *
 	 * The nRF54L internal reference is 900 mV, so gain 1/4 puts full scale at
 	 * 3.6 V. Note the nRF54L15 has no 1/6 gain (only 2, 1, 2/3, 2/4, 2/5, 2/6,

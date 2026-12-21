@@ -92,12 +92,13 @@ int32_t measure_battery_voltage();
 #define BCOEFFICIENT 3977
 #define SERIESRESISTOR 10000
 
-// The ADC measures the LDO output, not the cell itself, so it can't give a
-// meaningful remaining percentage. It only drops once the cell falls below the
-// LDO's dropout, which is what the charge level thresholds catch.
+// The ADC measures the 2.2V LDO output, not the cell itself, so it can't give a
+// meaningful remaining percentage. VDD only falls below 2.2V once the cell drops
+// under the LDO's dropout, which is what the charge level thresholds catch. They
+// sit 100mV apart and 100mV below nominal, well clear of the SAADC's ~2% error.
 //
-constexpr uint16_t kWarningVoltageMv = 2400;
-constexpr uint16_t kCriticalVoltageMv = 2200;
+constexpr uint16_t kWarningVoltageMv = 2100;
+constexpr uint16_t kCriticalVoltageMv = 2000;
 
 // The battery channel is deliberately left out of this array. It is owned by
 // battery.cpp, which picks it out of zephyr,user by name.
